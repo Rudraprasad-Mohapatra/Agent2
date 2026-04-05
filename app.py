@@ -4,6 +4,12 @@ import requests
 import pytz
 import yaml
 from tools.final_answer import FinalAnswerTool
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+HF_TOKEN = os.getenv("HF_TOKEN")
 
 from Gradio_UI import GradioUI
 
@@ -43,6 +49,7 @@ model = HfApiModel(
 max_tokens=2096,
 temperature=0.5,
 model_id='Qwen/Qwen2.5-Coder-32B-Instruct',# it is possible that this model may be overloaded
+token=HF_TOKEN,
 custom_role_conversions=None,
 )
 
@@ -55,7 +62,7 @@ with open("prompts.yaml", 'r') as stream:
     
 agent = CodeAgent(
     model=model,
-    tools=[final_answer], ## add your tools here (don't remove final answer)
+    tools=[ final_answer, my_custom_tool, get_current_time_in_timezone,image_generation_tool],
     max_steps=6,
     verbosity_level=1,
     grammar=None,
@@ -66,4 +73,7 @@ agent = CodeAgent(
 )
 
 
-GradioUI(agent).launch()
+while True:
+    user_input = input("\nAsk something: ")
+    response = agent.run(user_input)
+    print("\nAgent Response:\n", response)
